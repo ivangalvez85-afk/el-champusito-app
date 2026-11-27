@@ -155,20 +155,13 @@
             </div>
 
             <form onsubmit="completeOnboarding(event)" class="p-6 space-y-4 max-h-[85vh] overflow-y-auto">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase text-[#2573b3] mb-1">
-                            Nombre del Autolavado *
-                        </label>
-                        <input type="text" id="ob-business-name" required maxlength="30"
-                               placeholder="Ej. El Champusito"
-                               class="w-full px-3.5 py-2.5 bg-[#f3f8fc] border border-[#d2e3f0] rounded-xl text-sm font-bold text-[#0f2f4a] focus:outline-none focus:border-[#2573b3]">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-extrabold uppercase text-[#2573b3] mb-1">PIN de Administrador *</label>
-                        <input type="text" id="ob-admin-pin" required maxlength="12" inputmode="numeric" value="1234"
-                               class="w-full px-3.5 py-2.5 bg-[#f3f8fc] border border-[#d2e3f0] rounded-xl font-mono-num text-sm font-extrabold text-[#0f2f4a] focus:outline-none focus:border-[#2573b3]">
-                    </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-[#2573b3] mb-1">
+                        Nombre del Autolavado *
+                    </label>
+                    <input type="text" id="ob-business-name" required maxlength="30"
+                           placeholder="Ej. El Champusito"
+                           class="w-full px-3.5 py-2.5 bg-[#f3f8fc] border border-[#d2e3f0] rounded-xl text-sm font-bold text-[#0f2f4a] focus:outline-none focus:border-[#2573b3]">
                 </div>
 
                 <div>
@@ -314,6 +307,11 @@
                                         class="w-full px-2.5 py-2 rounded-xl text-left text-xs font-extrabold text-[#0f2f4a] hover:bg-[#fef9e7] flex items-center gap-2 cursor-pointer">
                                     <i class="fa-solid fa-tags text-[#f5b82e]"></i>
                                     <span>Editar Precios de Servicios</span>
+                                </button>
+                                <button type="button" onclick="openChangeAdminPinModal(); toggleRoleDropdown();"
+                                        class="w-full px-2.5 py-2 rounded-xl text-left text-xs font-extrabold text-[#0f2f4a] hover:bg-[#fef9e7] flex items-center gap-2 cursor-pointer">
+                                    <i class="fa-solid fa-key text-[#f5b82e]"></i>
+                                    <span>Cambiar PIN de Administrador</span>
                                 </button>
                                 <button type="button" id="menu-admin-lock-btn" onclick="handleAdminSessionMenuAction(); toggleRoleDropdown();"
                                         class="w-full px-2.5 py-2 rounded-xl text-left text-xs font-bold text-[#2573b3] hover:bg-[#f3f8fc] flex items-center gap-2 cursor-pointer">
@@ -986,6 +984,84 @@
         </div>
     </div>
 
+    <!-- MODAL CAMBIAR PIN DE ADMINISTRADOR -->
+    <div id="modal-change-admin-pin" class="fixed inset-0 bg-[#092238]/65 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-[#d7e6f3]">
+            <div class="bg-[#0f2f4a] text-white px-5 py-4 flex items-center justify-between border-b-2 border-[#f5b82e]">
+                <h3 class="font-brand text-lg text-white flex items-center gap-2">
+                    <i class="fa-solid fa-key text-[#f5b82e]"></i> Cambiar PIN de Administrador
+                </h3>
+                <button type="button" onclick="closeModal('modal-change-admin-pin')" class="text-[#b6d5ea] hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveNewAdminPin(event)" class="p-5 space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-[#2573b3] mb-1">PIN Actual (PIN Viejo) *</label>
+                    <input type="password" id="old-admin-pin-input" required minlength="4" maxlength="12" inputmode="numeric"
+                           placeholder="Ej. 1234"
+                           class="w-full px-3.5 py-2.5 bg-[#f3f8fc] border border-[#d2e3f0] rounded-xl font-mono-num text-base font-extrabold tracking-widest text-[#0f2f4a] focus:outline-none focus:border-[#2573b3]">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-[#2573b3] mb-1">PIN Nuevo (PIN Actual) *</label>
+                    <input type="password" id="change-admin-pin-input" required minlength="4" maxlength="12" inputmode="numeric"
+                           placeholder="Ej. 5678"
+                           class="w-full px-3.5 py-2.5 bg-[#f3f8fc] border border-[#d2e3f0] rounded-xl font-mono-num text-base font-extrabold tracking-widest text-[#0f2f4a] focus:outline-none focus:border-[#2573b3]">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-[#2573b3] mb-1">Confirmar Nuevo PIN *</label>
+                    <input type="password" id="confirm-admin-pin-input" required minlength="4" maxlength="12" inputmode="numeric"
+                           placeholder="Repite el nuevo PIN"
+                           class="w-full px-3.5 py-2.5 bg-[#f3f8fc] border border-[#d2e3f0] rounded-xl font-mono-num text-base font-extrabold tracking-widest text-[#0f2f4a] focus:outline-none focus:border-[#2573b3]">
+                </div>
+                <p id="change-admin-pin-error" class="hidden text-xs font-bold text-rose-600"></p>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-change-admin-pin')"
+                            class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                            class="px-5 py-2 rounded-xl bg-[#0f9d58] hover:bg-emerald-700 text-white text-xs font-extrabold shadow cursor-pointer">
+                        Guardar PIN
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL AVISO EXCEL ANTES DE CERRAR TURNO -->
+    <div id="modal-excel-warning" class="fixed inset-0 bg-[#092238]/65 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl border border-[#d7e6f3]">
+            <div class="bg-[#0f2f4a] text-white px-5 py-4 flex items-center justify-between border-b-2 border-[#f5b82e]">
+                <h3 class="font-brand text-lg text-white flex items-center gap-2">
+                    <i class="fa-solid fa-file-excel text-[#f5b82e]"></i> Reporte Excel Pendiente
+                </h3>
+                <button type="button" onclick="cancelExcelWarningModal()" class="text-[#b6d5ea] hover:text-white cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Aún no has descargado el Excel de este turno. ¿Quieres descargarlo antes de cerrar el turno y vaciar la caja?
+                </p>
+                <div class="flex flex-col gap-2">
+                    <button type="button" onclick="confirmDownloadAndCloseShift()"
+                            class="w-full py-2.5 px-4 rounded-xl bg-[#10b981] hover:bg-[#059669] text-white text-xs font-extrabold cursor-pointer">
+                        Descargar Excel y Cerrar Turno
+                    </button>
+                    <button type="button" onclick="confirmCloseShiftWithoutExcel()"
+                            class="w-full py-2.5 px-4 rounded-xl bg-[#e11d48] hover:bg-[#be123c] text-white text-xs font-extrabold cursor-pointer">
+                        Cerrar Turno sin Descargar
+                    </button>
+                    <button type="button" onclick="cancelExcelWarningModal()"
+                            class="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="toast-banner" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-2xl shadow-lg text-xs font-extrabold text-white bg-[#0f2f4a] border border-[#f5b82e]"></div>
 
     <!-- ===================================================================== -->
@@ -1046,7 +1122,7 @@
                     sedan: 120,
                     cam_corta: 140,
                     cam_larga: 180,
-                    moto: 90
+                    moto: null
                 }
             },
             {
@@ -1058,7 +1134,7 @@
                     sedan: 180,
                     cam_corta: 200,
                     cam_larga: 230,
-                    moto: 130
+                    moto: null
                 }
             },
             {
@@ -1070,7 +1146,7 @@
                     sedan: 350,
                     cam_corta: 450,
                     cam_larga: 550,
-                    moto: 200
+                    moto: null
                 }
             }
         ];
@@ -1088,6 +1164,17 @@
         let activeCameraPrefix = null;
         let pendingBrandLogo = null;
         let pendingAdminCallback = null;
+
+        function isServiceAvailableForType(pkg, vType) {
+            if (!pkg || !pkg.prices) return false;
+            const val = pkg.prices[vType];
+            return val !== null && val !== undefined && val !== '';
+        }
+
+        function getServicePriceForType(pkg, vType) {
+            if (!isServiceAvailableForType(pkg, vType)) return null;
+            return Number(pkg.prices[vType]);
+        }
 
         function sanitizeCode(raw) {
             return String(raw || '')
@@ -1109,10 +1196,10 @@
                 description: String(pkg.description ?? fallback.description ?? '').trim(),
                 estMinutes: Math.max(5, Number(pkg.estMinutes) || fallback.estMinutes || 25),
                 prices: {
-                    sedan: Number(pkg.prices?.sedan ?? basePrice),
-                    cam_corta: Number(pkg.prices?.cam_corta ?? (basePrice + 20)),
-                    cam_larga: Number(pkg.prices?.cam_larga ?? (basePrice + 40)),
-                    moto: Number(pkg.prices?.moto ?? Math.max(40, Math.round(basePrice * 0.75)))
+                    sedan: pkg.prices?.sedan === null ? null : Number(pkg.prices?.sedan ?? basePrice),
+                    cam_corta: pkg.prices?.cam_corta === null ? null : Number(pkg.prices?.cam_corta ?? (basePrice + 20)),
+                    cam_larga: pkg.prices?.cam_larga === null ? null : Number(pkg.prices?.cam_larga ?? (basePrice + 40)),
+                    moto: pkg.prices?.moto === null ? null : (pkg.prices?.moto !== undefined ? Number(pkg.prices.moto) : Math.max(40, Math.round(basePrice * 0.75)))
                 }
             };
         }
@@ -1132,7 +1219,8 @@
                 washers: ['Dylan', 'Brayan'],
                 packages: DEFAULT_PACKAGES.map((p, i) => normalizePackageItem(p, i)),
                 vehicles: [],
-                expenses: []
+                expenses: [],
+                excelDescargadoEnTurno: false
             };
         }
 
@@ -1160,7 +1248,8 @@
                     washers: Array.isArray(parsed.washers) && parsed.washers.length ? parsed.washers : base.washers,
                     packages: pkgs,
                     vehicles: Array.isArray(parsed.vehicles) ? parsed.vehicles : [],
-                    expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+                    expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+                    excelDescargadoEnTurno: Boolean(parsed.excelDescargadoEnTurno)
                 };
             } catch (_e) {
                 return null;
@@ -1319,7 +1408,6 @@
             document.getElementById('onboarding-code-label').textContent = currentLicenseId;
             document.getElementById('onboarding-tenant-label').textContent = currentTenantCode;
             document.getElementById('ob-business-name').value = appState.branding?.name || currentAuthorizedBusinessName || '';
-            document.getElementById('ob-admin-pin').value = appState.adminPin || '1234';
             document.getElementById('ob-washers').value = (appState.washers && appState.washers.length)
                 ? appState.washers.join(', ')
                 : 'Dylan, Brayan';
@@ -1348,7 +1436,7 @@
         function completeOnboarding(event) {
             event.preventDefault();
             const bizName = document.getElementById('ob-business-name').value.trim() || currentAuthorizedBusinessName || currentTenantCode;
-            const pin = document.getElementById('ob-admin-pin').value.trim() || '1234';
+            const pin = appState.adminPin ? String(appState.adminPin) : '1234';
             const washersRaw = document.getElementById('ob-washers').value;
             const washers = washersRaw
                 .split(',')
@@ -1649,6 +1737,60 @@
             showToast('Sesión de Administrador bloqueada.', 'info');
         }
 
+        function openChangeAdminPinModal() {
+            requestAdminAuth(() => {
+                document.getElementById('old-admin-pin-input').value = '';
+                document.getElementById('change-admin-pin-input').value = '';
+                document.getElementById('confirm-admin-pin-input').value = '';
+                const err = document.getElementById('change-admin-pin-error');
+                if (err) {
+                    err.textContent = '';
+                    err.classList.add('hidden');
+                }
+                openModal('modal-change-admin-pin');
+                setTimeout(() => document.getElementById('old-admin-pin-input')?.focus(), 70);
+            }, 'Ingresa el PIN actual de Administrador para cambiarlo.');
+        }
+
+        function handleSaveNewAdminPin(event) {
+            event.preventDefault();
+            const oldPin = document.getElementById('old-admin-pin-input').value.trim();
+            const newPin = document.getElementById('change-admin-pin-input').value.trim();
+            const confirmPin = document.getElementById('confirm-admin-pin-input').value.trim();
+            const err = document.getElementById('change-admin-pin-error');
+            const expectedOldPin = String(appState.adminPin || '1234');
+
+            if (oldPin !== expectedOldPin) {
+                if (err) {
+                    err.textContent = 'El PIN viejo es incorrecto.';
+                    err.classList.remove('hidden');
+                }
+                return;
+            }
+            if (newPin.length < 4) {
+                if (err) {
+                    err.textContent = 'El nuevo PIN debe tener al menos 4 caracteres.';
+                    err.classList.remove('hidden');
+                }
+                return;
+            }
+            if (newPin !== confirmPin) {
+                if (err) {
+                    err.textContent = 'Los PIN no coinciden. Verifica ambos campos.';
+                    err.classList.remove('hidden');
+                }
+                return;
+            }
+
+            appState.adminPin = newPin;
+            appState.adminAuthenticated = false;
+            saveState();
+            updateRoleUI();
+            renderCashAndRecepcion();
+            closeModal('modal-change-admin-pin');
+            showToast('PIN de Administrador actualizado. Sesión bloqueada por seguridad.', 'success');
+        }
+
         function handleManualPriceInput(prefix) {
             if (!isAdminLoggedIn()) {
                 syncPackagePrice(prefix);
@@ -1689,7 +1831,8 @@
                 const sedan = Math.max(0, Number(row.querySelector('[data-pkg-sedan]')?.value) || 0);
                 const cam_corta = Math.max(0, Number(row.querySelector('[data-pkg-corta]')?.value) || 0);
                 const cam_larga = Math.max(0, Number(row.querySelector('[data-pkg-larga]')?.value) || 0);
-                const moto = Math.max(0, Number(row.querySelector('[data-pkg-moto]')?.value) || 0);
+                const motoRaw = row.querySelector('[data-pkg-moto]')?.value;
+                const moto = (motoRaw === '' || motoRaw === null || motoRaw === undefined) ? null : Math.max(0, Number(motoRaw) || 0);
                 if (name) {
                     items.push({
                         id,
@@ -1742,7 +1885,8 @@
                         </div>
                         <div class="bg-white border border-[#d2e3f0] rounded-xl px-2.5 py-1 flex items-center justify-between">
                             <span class="text-[10px] font-bold text-slate-500">Moto $</span>
-                            <input type="number" data-pkg-moto min="0" step="5" value="${Number(pkg.prices?.moto ?? 0)}"
+                            <input type="number" data-pkg-moto min="0" step="5" placeholder="No aplica"
+                                   value="${pkg.prices?.moto === null || pkg.prices?.moto === undefined ? '' : Number(pkg.prices.moto)}"
                                    class="w-16 font-mono-num text-xs font-extrabold text-[#0f2f4a] text-right focus:outline-none">
                         </div>
                     </div>
@@ -1770,7 +1914,10 @@
                     sedan: Math.max(0, Number(document.getElementById('new-service-sedan')?.value) || 0),
                     cam_corta: Math.max(0, Number(document.getElementById('new-service-corta')?.value) || 0),
                     cam_larga: Math.max(0, Number(document.getElementById('new-service-larga')?.value) || 0),
-                    moto: Math.max(0, Number(document.getElementById('new-service-moto')?.value) || 0)
+                    moto: (() => {
+                        const rawM = document.getElementById('new-service-moto')?.value;
+                        return (rawM === '' || rawM === null || rawM === undefined) ? null : Math.max(0, Number(rawM) || 0);
+                    })()
                 }
             });
             renderPricingEditorRows(current);
@@ -1885,11 +2032,14 @@
 
             if (pkgSel) {
                 const prev = pkgSel.value;
-                pkgSel.innerHTML = appState.packages.map(p => {
-                    const unitPrice = Number(p.prices?.[vType] ?? p.prices?.sedan ?? 0);
-                    return `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)} ($${unitPrice})</option>`;
+                const availablePkgs = appState.packages.filter(p => isServiceAvailableForType(p, vType));
+                const listToRender = availablePkgs.length ? availablePkgs : appState.packages.slice(0, 1);
+                pkgSel.innerHTML = listToRender.map(p => {
+                    const unitPrice = getServicePriceForType(p, vType);
+                    const priceLabel = unitPrice !== null ? ` ($${unitPrice})` : '';
+                    return `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}${priceLabel}</option>`;
                 }).join('');
-                if (prev && appState.packages.some(p => p.name === prev)) pkgSel.value = prev;
+                if (prev && listToRender.some(p => p.name === prev)) pkgSel.value = prev;
             }
             if (washSel) {
                 const prevW = washSel.value;
@@ -1909,7 +2059,8 @@
             if (!pkgSel || !priceInp) return;
             const found = appState.packages.find(p => p.name === pkgSel.value);
             if (found) {
-                priceInp.value = Number(found.prices?.[vType] ?? found.prices?.sedan ?? 0);
+                const specific = getServicePriceForType(found, vType);
+                priceInp.value = specific !== null ? specific : Number(found.prices?.sedan ?? 0);
             }
         }
 
@@ -2079,6 +2230,7 @@
             };
 
             appState.vehicles.unshift(car);
+            appState.excelDescargadoEnTurno = false;
             clearVehiclePhoto('modal');
             saveState();
             closeNewVehicleModal();
@@ -2356,6 +2508,7 @@
             const v = appState.vehicles.find(item => item.id === id);
             if (!v) return;
             v.stage = nextStage;
+            appState.excelDescargadoEnTurno = false;
             saveState();
             renderPatio();
             showToast(`${v.plate} → ${nextStage}`, 'info');
@@ -2363,6 +2516,7 @@
 
         function removeVehicle(id) {
             appState.vehicles = appState.vehicles.filter(item => item.id !== id);
+            appState.excelDescargadoEnTurno = false;
             saveState();
             renderPatio();
             renderCashAndRecepcion();
@@ -2430,6 +2584,7 @@
             v.stage = 'Entregado';
             v.deliveredAt = Date.now();
             v.photo = null;
+            appState.excelDescargadoEnTurno = false;
             saveState();
             closeModal('modal-checkout');
             renderPatio();
@@ -2511,6 +2666,7 @@
                 amount,
                 createdAt: Date.now()
             });
+            appState.excelDescargadoEnTurno = false;
             event.target.reset();
             saveState();
             renderCashAndRecepcion();
@@ -2608,7 +2764,7 @@
                 </html>
             `;
 
-            const blob = new Blob(['﻿' + htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['\ufeff' + htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -2617,17 +2773,43 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
+            appState.excelDescargadoEnTurno = true;
+            saveState();
             showToast('Reporte diario en Excel descargado.', 'success');
+        }
+
+        function executeCloseShiftNow() {
+            appState.vehicles = appState.vehicles.filter(v => v.stage !== 'Entregado');
+            appState.expenses = [];
+            appState.excelDescargadoEnTurno = false;
+            saveState();
+            renderPatio();
+            renderCashAndRecepcion();
+            showToast('Turno cerrado y caja reiniciada (autos activos conservados).', 'success');
+        }
+
+        function cancelExcelWarningModal() {
+            closeModal('modal-excel-warning');
+        }
+
+        function confirmDownloadAndCloseShift() {
+            downloadDailyExcelReport();
+            closeModal('modal-excel-warning');
+            executeCloseShiftNow();
+        }
+
+        function confirmCloseShiftWithoutExcel() {
+            closeModal('modal-excel-warning');
+            executeCloseShiftNow();
         }
 
         function handleCloseShiftReset() {
             requestAdminAuth(() => {
-                appState.vehicles = appState.vehicles.filter(v => v.stage !== 'Entregado');
-                appState.expenses = [];
-                saveState();
-                renderPatio();
-                renderCashAndRecepcion();
-                showToast('Turno cerrado y caja reiniciada (autos activos conservados).', 'success');
+                if (appState.excelDescargadoEnTurno) {
+                    executeCloseShiftNow();
+                    return;
+                }
+                openModal('modal-excel-warning');
             }, 'Ingresa el PIN de Administrador para cerrar el turno y reiniciar la caja.');
         }
 
@@ -2819,8 +3001,9 @@
                     : 'Solo el Administrador autenticado puede editar precios.';
             }
             if (pkgList) {
-                pkgList.innerHTML = appState.packages.map(pkg => {
-                    const priceVal = Number(pkg.prices?.[selectedCatalogCategory] ?? pkg.prices?.sedan ?? 0);
+                const visiblePkgs = appState.packages.filter(pkg => isServiceAvailableForType(pkg, selectedCatalogCategory));
+                pkgList.innerHTML = visiblePkgs.map(pkg => {
+                    const priceVal = getServicePriceForType(pkg, selectedCatalogCategory) ?? 0;
                     return `
                         <div class="px-3.5 py-2.5 rounded-2xl bg-[#f8fbff] border border-[#e1edf7] flex items-center justify-between gap-3">
                             <div class="min-w-0">
