@@ -139,7 +139,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- ASISTENTE DE CONFIGURACIÓN INICIAL (ONBOARDING PARA LICENCIA NUEVA)   -->
+    <!-- VENTANA POST-LICENCIA: NOMBRE, PIN Y DATOS DEL LAVADOR                -->
     <!-- ===================================================================== -->
     <div id="onboarding-overlay" class="fixed inset-0 bg-[#092238]/85 z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-[#d7e6f3]">
@@ -158,24 +158,26 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
                         <label class="block text-xs font-extrabold uppercase text-[#2573b3] mb-1">
-                            Nombre del Negocio (Bloqueado) <i class="fa-solid fa-lock text-amber-500 ml-1"></i>
+                            Nombre del Autolavado *
                         </label>
-                        <input type="text" id="ob-business-name" required maxlength="30" readonly
-                               class="w-full px-3.5 py-2.5 bg-slate-100 border border-[#d2e3f0] rounded-xl text-sm font-bold text-[#0f2f4a] cursor-not-allowed">
+                        <input type="text" id="ob-business-name" required maxlength="30"
+                               placeholder="Ej. El Champusito"
+                               class="w-full px-3.5 py-2.5 bg-[#f3f8fc] border border-[#d2e3f0] rounded-xl text-sm font-bold text-[#0f2f4a] focus:outline-none focus:border-[#2573b3]">
                     </div>
                     <div>
                         <label class="block text-xs font-extrabold uppercase text-[#2573b3] mb-1">PIN de Administrador *</label>
-                        <input type="text" id="ob-admin-pin" required maxlength="8" inputmode="numeric" value="1234"
-                               class="w-full px-3.5 py-2.5 bg-[#f3f8fc] border border-[#d2e3f0] rounded-xl font-mono-num text-sm font-extrabold text-[#0f2f4a]">
+                        <input type="text" id="ob-admin-pin" required maxlength="12" inputmode="numeric" value="1234"
+                               class="w-full px-3.5 py-2.5 bg-[#f3f8fc] border border-[#d2e3f0] rounded-xl font-mono-num text-sm font-extrabold text-[#0f2f4a] focus:outline-none focus:border-[#2573b3]">
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-extrabold uppercase text-[#2573b3] mb-1">
-                        Lavadores Iniciales (separados por coma) *
+                        Datos del Lavador / Personal Operativo (separados por coma) *
                     </label>
                     <input type="text" id="ob-washers" required value="Dylan, Brayan"
-                           class="w-full px-3.5 py-2.5 bg-[#f3f8fc] border border-[#d2e3f0] rounded-xl text-sm font-semibold text-[#0f2f4a]">
+                           placeholder="Ej. Dylan, Brayan"
+                           class="w-full px-3.5 py-2.5 bg-[#f3f8fc] border border-[#d2e3f0] rounded-xl text-sm font-semibold text-[#0f2f4a] focus:outline-none focus:border-[#2573b3]">
                 </div>
 
                 <div class="bg-[#f3f8fc] border border-[#d2e3f0] rounded-2xl p-3.5 space-y-1.5">
@@ -440,6 +442,34 @@
                 <i class="fa-solid fa-car text-3xl text-[#9ec2df]"></i>
                 <p class="font-brand text-lg text-[#0f2f4a]">Patio libre por el momento</p>
                 <p class="text-xs text-slate-500">Haz clic en "+ Nuevo Auto" para registrar el primer vehículo del turno.</p>
+            </div>
+
+            <!-- HISTORIAL DE SERVICIOS EN PATIO -->
+            <div class="bg-white rounded-3xl border border-[#d7e6f3] p-4 sm:p-5 space-y-3 shadow-[0_2px_10px_rgba(15,47,74,0.03)]">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-brand text-lg text-[#0f2f4a] flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-[#2573b3] text-sm"></i>
+                        <span>Historial de Servicios</span>
+                    </h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-[#d9e6f2] text-[10px] font-extrabold uppercase tracking-wider text-[#2573b3]">
+                                <th class="py-2 px-3">Nombre del auto</th>
+                                <th class="py-2 px-3">Número de placa</th>
+                                <th class="py-2 px-3">Teléfono del cliente</th>
+                                <th class="py-2 px-3">Hora de inicio</th>
+                                <th class="py-2 px-3">Hora de fin</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patio-history-tbody" class="divide-y divide-[#edf4fa] text-[#0f2f4a]">
+                            <tr>
+                                <td colspan="5" class="py-4 px-3 text-center text-slate-400">Sin servicios finalizados en el historial.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
@@ -828,10 +858,10 @@
             <div class="p-5 space-y-4">
                 <div>
                     <label class="block text-xs font-extrabold uppercase text-[#2573b3] mb-1">
-                        Nombre del Autolavado (Bloqueado por Licencia) <i class="fa-solid fa-lock text-amber-500 ml-1"></i>
+                        Nombre del Autolavado
                     </label>
-                    <input type="text" id="branding-name-input" maxlength="30" readonly
-                           class="w-full px-3.5 py-2.5 bg-slate-100 border border-[#d2e3f0] rounded-xl text-sm font-bold text-[#0f2f4a] cursor-not-allowed">
+                    <input type="text" id="branding-name-input" maxlength="30"
+                           class="w-full px-3.5 py-2.5 bg-[#f3f8fc] border border-[#d2e3f0] rounded-xl text-sm font-bold text-[#0f2f4a] focus:outline-none focus:border-[#2573b3]">
                 </div>
                 <div>
                     <label class="block text-xs font-extrabold uppercase text-[#2573b3] mb-1">Subir Logotipo (Opcional)</label>
@@ -1112,7 +1142,7 @@
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
                 const base = createCleanTenantState(tenantCode, lockedBusinessName);
-                const finalName = lockedBusinessName || parsed.branding?.name || base.branding.name;
+                const finalName = parsed.branding?.name || lockedBusinessName || base.branding.name;
                 const pkgs = Array.isArray(parsed.packages) && parsed.packages.length
                     ? parsed.packages.map((p, idx) => normalizePackageItem(p, idx))
                     : base.packages;
@@ -1141,7 +1171,7 @@
 
         function saveState() {
             if (!currentTenantCode) return;
-            if (currentAuthorizedBusinessName) {
+            if (!appState.branding?.name && currentAuthorizedBusinessName) {
                 appState.branding.name = currentAuthorizedBusinessName;
             }
             try {
@@ -1277,7 +1307,8 @@
                     ? localSaved
                     : createCleanTenantState(currentTenantCode, currentAuthorizedBusinessName);
             } else {
-                appState.branding.name = currentAuthorizedBusinessName;
+                appState.branding = appState.branding || {};
+                appState.branding.name = appState.branding.name || currentAuthorizedBusinessName;
                 appState.packages = Array.isArray(appState.packages) && appState.packages.length
                     ? appState.packages.map((p, i) => normalizePackageItem(p, i))
                     : DEFAULT_PACKAGES.map((p, i) => normalizePackageItem(p, i));
@@ -1285,16 +1316,16 @@
 
             document.getElementById('tenant-gate-overlay').classList.add('hidden');
 
-            if (!appState.configured) {
-                document.getElementById('onboarding-code-label').textContent = currentLicenseId;
-                document.getElementById('onboarding-tenant-label').textContent = currentTenantCode;
-                document.getElementById('ob-business-name').value = currentAuthorizedBusinessName;
-                const ob = document.getElementById('onboarding-overlay');
-                ob.classList.remove('hidden');
-                ob.classList.add('flex');
-            } else {
-                refreshEntireUI();
-            }
+            document.getElementById('onboarding-code-label').textContent = currentLicenseId;
+            document.getElementById('onboarding-tenant-label').textContent = currentTenantCode;
+            document.getElementById('ob-business-name').value = appState.branding?.name || currentAuthorizedBusinessName || '';
+            document.getElementById('ob-admin-pin').value = appState.adminPin || '1234';
+            document.getElementById('ob-washers').value = (appState.washers && appState.washers.length)
+                ? appState.washers.join(', ')
+                : 'Dylan, Brayan';
+            const ob = document.getElementById('onboarding-overlay');
+            ob.classList.remove('hidden');
+            ob.classList.add('flex');
 
             if (typeof window.__startTenantSyncLoop === 'function') {
                 window.__startTenantSyncLoop(currentTenantCode);
@@ -1316,7 +1347,7 @@
 
         function completeOnboarding(event) {
             event.preventDefault();
-            const bizName = currentAuthorizedBusinessName || document.getElementById('ob-business-name').value.trim() || currentTenantCode;
+            const bizName = document.getElementById('ob-business-name').value.trim() || currentAuthorizedBusinessName || currentTenantCode;
             const pin = document.getElementById('ob-admin-pin').value.trim() || '1234';
             const washersRaw = document.getElementById('ob-washers').value;
             const washers = washersRaw
@@ -1324,8 +1355,12 @@
                 .map(w => w.trim())
                 .filter(Boolean);
 
+            currentAuthorizedBusinessName = bizName;
             appState.configured = true;
-            appState.branding.name = bizName;
+            appState.branding = {
+                ...(appState.branding || {}),
+                name: bizName
+            };
             appState.adminPin = pin;
             appState.adminAuthenticated = true;
             appState.washers = washers.length ? washers : ['Dylan', 'Brayan'];
@@ -1338,7 +1373,7 @@
             ob.classList.remove('flex');
 
             refreshEntireUI();
-            showToast(`¡Bienvenido, ${bizName}! Lista de precios precargada.`, 'success');
+            showToast(`¡Bienvenido, ${bizName}! Configuración guardada.`, 'success');
         }
 
         function refreshEntireUI() {
@@ -1783,7 +1818,7 @@
         }
 
         function applyBranding() {
-            const brandName = currentAuthorizedBusinessName || appState.branding?.name || currentTenantCode || 'El Champusito';
+            const brandName = appState.branding?.name || currentAuthorizedBusinessName || currentTenantCode || 'El Champusito';
             appState.branding.name = brandName;
             const nameEl = document.getElementById('business-name-display');
             if (nameEl) nameEl.textContent = brandName;
@@ -1798,7 +1833,7 @@
 
         function openBrandingModal() {
             pendingBrandLogo = null;
-            document.getElementById('branding-name-input').value = currentAuthorizedBusinessName || appState.branding?.name || '';
+            document.getElementById('branding-name-input').value = appState.branding?.name || currentAuthorizedBusinessName || '';
             document.getElementById('branding-file-input').value = '';
             openModal('modal-branding');
         }
@@ -1829,13 +1864,17 @@
         }
 
         function saveBranding() {
-            appState.branding.name = currentAuthorizedBusinessName || appState.branding.name;
+            const nextName = document.getElementById('branding-name-input').value.trim();
+            if (nextName) {
+                appState.branding.name = nextName;
+                currentAuthorizedBusinessName = nextName;
+            }
             if (pendingBrandLogo) appState.branding.logoDataUrl = pendingBrandLogo;
             saveState();
             applyBranding();
             renderPatio();
             closeModal('modal-branding');
-            showToast('Logo actualizado.', 'success');
+            showToast('Marca y logo actualizados.', 'success');
         }
 
         function populateFormSelects() {
@@ -2087,6 +2126,29 @@
             `;
         }
 
+        function renderPatioHistory() {
+            const tbody = document.getElementById('patio-history-tbody');
+            if (!tbody) return;
+            const finishedCars = appState.vehicles.filter(v => v.stage === 'Entregado');
+            if (!finishedCars.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-4 px-3 text-center text-slate-400">Sin servicios finalizados en el historial.</td>
+                    </tr>
+                `;
+                return;
+            }
+            tbody.innerHTML = finishedCars.map(v => `
+                <tr>
+                    <td class="py-2.5 px-3 font-bold">${escapeHtml(v.model)}</td>
+                    <td class="py-2.5 px-3 font-mono-num font-extrabold">${escapeHtml(v.plate)}</td>
+                    <td class="py-2.5 px-3 font-mono-num">${escapeHtml(v.phone || '—')}</td>
+                    <td class="py-2.5 px-3 font-mono-num">${formatTime12h(v.entryTime)}</td>
+                    <td class="py-2.5 px-3 font-mono-num">${formatTime12h(v.deliveredAt || Date.now())}</td>
+                </tr>
+            `).join('');
+        }
+
         function renderPatio() {
             const activeCars = appState.vehicles.filter(v => v.stage !== 'Entregado');
             const esperaCount = activeCars.filter(v => v.stage === 'En Espera').length;
@@ -2099,6 +2161,8 @@
             document.getElementById('kpi-listos').textContent = listosCount;
             document.getElementById('kpi-retraso').textContent = retrasoCount;
             document.getElementById('header-patio-count').textContent = activeCars.length;
+
+            renderPatioHistory();
 
             const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
 
@@ -2544,7 +2608,7 @@
                 </html>
             `;
 
-            const blob = new Blob(['\ufeff' + htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['﻿' + htmlExcel], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -2989,7 +3053,7 @@
                             branding: {
                                 ...(base.branding || {}),
                                 ...(remoteData.branding || {}),
-                                name: currentAuthorizedBusinessName || remoteData.branding?.name || base.branding?.name
+                                name: remoteData.branding?.name || currentAuthorizedBusinessName || base.branding?.name
                             },
                             adminAuthenticated: keepAuth
                         };
